@@ -215,6 +215,6 @@ ${out}
 }
 
 mkdirSync(new URL('../assets/', import.meta.url), { recursive: true });
-writeFileSync(new URL('../assets/banner.svg', import.meta.url), banner());
-writeFileSync(new URL('../assets/stack.svg', import.meta.url), stack());
+writeFileSync(new URL('../assets/banner-v2.svg', import.meta.url), banner());
+writeFileSync(new URL('../assets/stack-v2.svg', import.meta.url), stack());
 console.log('listo');
