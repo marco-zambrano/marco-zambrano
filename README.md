@@ -1,5 +1,5 @@
 <a href="https://marco-zambrano-portfolio.vercel.app">
-  <img src="./assets/banner.svg" width="100%" alt="Marco Zambrano: desarrollador frontend, DevOps y agentes de IA. Ecuador, remoto.">
+  <img src="./assets/banner.svg" width="100%" alt="Desde el píxel que ves hasta los agentes que mantienen todo vivo. FullStack, DevOps y agentes de IA, desde Ecuador.">
 </a>
 
 <br>
@@ -20,7 +20,7 @@
 
 ### `01` Stack
 
-<img src="./assets/stack.svg" width="100%" alt="Stack por capas. Frontend: React, Next.js, TypeScript, Angular, Astro, Three.js. Backend: Node.js, NestJS, FastAPI, Go, GraphQL. Datos: PostgreSQL, Supabase, Redis, pandas, TensorFlow. DevOps: Docker, GitHub Actions, Nginx, Vercel, Linux. Núcleo: agentes de IA con Claude API, OpenAI API, LangGraph, MCP y RAG.">
+<img src="./assets/stack.svg" width="100%" alt="Stack. Frontend: React, Next.js, TypeScript, Angular, Astro, Three.js, Expo. Backend: Node.js, NestJS, Express, FastAPI, Go, Rust, GraphQL. Datos: PostgreSQL, Supabase, Redis, pandas, scikit-learn, TensorFlow. DevOps: Docker, GitHub Actions, Nginx, Vercel, Linux. Agentes de IA: Claude API, OpenAI API, LangGraph, MCP, RAG, multiagente.">
 
 ### `02` Contacto
 

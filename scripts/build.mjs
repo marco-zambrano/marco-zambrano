@@ -1,6 +1,7 @@
 // Genera los SVG del README con la estética del portafolio.
 // Uso: bun scripts/build.mjs <ruta a Syne[wght].ttf> <ruta a JetBrainsMono.ttf>
 import { create } from '/home/marcodev/Projects/portfolio/node_modules/fontkitten/dist/index.js';
+import { logoFor } from '/home/marcodev/Projects/portfolio/src/data/logos.ts';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const [syneFile, monoFile] = process.argv.slice(2);
@@ -8,7 +9,7 @@ const syneVar = create(readFileSync(syneFile));
 const syne = (w) => syneVar.getVariation({ wght: w });
 const mono = create(readFileSync(monoFile));
 
-const T = { sand: '#e8e0d0', ink: '#1b1612', bone: '#efe7da', mute: '#5a4f45', molten: '#ff5a1f', ember: '#ffb070', acc: '#b63c0c' };
+const T = { paper: '#f6f1e8', sand: '#e8e0d0', ink: '#1b1612', bone: '#efe7da', mute: '#5a4f45', molten: '#ff5a1f', ember: '#ffb070', acc: '#b63c0c' };
 const r = (n) => Math.round(n * 10) / 10;
 
 /** Texto convertido en trazo: devuelve el path y el ancho. */
@@ -94,141 +95,126 @@ const CSS_MOTION = `@media (prefers-reduced-motion:reduce){*{animation:none!impo
 
 /* ---------------------------------------------------------------- banner */
 function banner() {
-  const W = 1280, H = 480;
+  const W = 1280, H = 420;
   const n1 = noise2(7), n2 = noise2(19);
-  const PX = 990, PY = 404; // el pozo
   const field = (x, y) => {
     const base = n1(x / 210, y / 210) * 0.7 + n2(x / 90, y / 90) * 0.3;
-    const d = Math.hypot((x - PX) / 1.15, (y - PY) * 1.25);
-    return base - 1.1 * Math.exp(-(d * d) / (2 * 95 * 95));
+    return base;
   };
   const levels = Array.from({ length: 16 }, (_, i) => -0.55 + i * 0.085);
   const topo = contours(W, H, field, levels, 5);
 
   const S6 = syne(600), S8 = syne(800);
-  const kick = text(S6, 'Ecuador · remoto · frontend, DevOps y agentes de IA', 92, 105, 22);
-  const size = 132;
-  const l1 = text(S8, 'Marco', 84, 104 + 24 + size * 0.78, size, { tracking: -0.05 });
-  const l2 = text(S8, 'Zambrano', 84, 104 + 24 + size * 0.78 + size * 0.86, size, { tracking: -0.05 });
-  const lede1 = text(mono, 'Construyo productos completos: desde el píxel que ves', 86, 404, 19);
-  const lede2 = text(mono, 'hasta la infraestructura y los agentes que los mantienen vivos.', 86, 432, 19);
+  // Todo centrado: el punto y la línea de estado, luego la frase
+  const kick0 = text(S6, 'Ecuador · remoto · FullStack, DevOps y agentes de IA', 0, 0, 22);
+  const kx = W / 2 - (kick0.w + 26) / 2, ky = 112;
+  const kick = text(S6, 'Ecuador · remoto · FullStack, DevOps y agentes de IA', kx + 26, ky, 22);
+  const phrase = ['Desde el píxel que ves', 'hasta los agentes que', 'mantienen todo vivo.'];
+  const S7 = syne(700);
+  const fit = Math.min(68, 900 / Math.max(...phrase.map((l) => text(S7, l, 0, 0, 100, { tracking: -0.03 }).w / 100)));
+  const lines = phrase.map((l, i) => {
+    const w = text(S7, l, 0, 0, fit, { tracking: -0.03 }).w;
+    return text(S7, l, W / 2 - w / 2, 204 + i * fit * 1.08, fit, { tracking: -0.03 });
+  });
   const gauge = text(mono, '0 m  Superficie', 0, 0, 15);
   const mz = text(S8, 'MZ', 1150, 58, 22, { tracking: -0.02 });
 
-  // anillos del pozo sobre el relieve
-  const rings = Array.from({ length: 6 }, (_, i) => {
-    const rx = 110 - i * 16, ry = 44 - i * 6.5;
-    return `<ellipse cx="${PX}" cy="${PY + i * 7}" rx="${rx}" ry="${ry}"/>`;
-  }).join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Marco Zambrano: desarrollador frontend, DevOps y agentes de IA">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Desde el píxel que ves hasta los agentes que mantienen todo vivo. FullStack, DevOps y agentes de IA.">
 <style>
-.dot{animation:pulse 2.4s ease-in-out infinite;transform-origin:83px 98px}
-.halo{animation:halo 2.4s ease-out infinite;transform-origin:83px 98px}
-.arc{animation:breathe 5s ease-in-out infinite}
+.dot{animation:pulse 2.4s ease-in-out infinite;transform-origin:${kx + 7}px ${ky - 7}px}
+.halo{animation:halo 2.4s ease-out infinite;transform-origin:${kx + 7}px ${ky - 7}px}
 .bit{animation:drill 6s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes pulse{50%{transform:scale(.8)}}
 @keyframes halo{from{transform:scale(1);opacity:.5}to{transform:scale(2.8);opacity:0}}
-@keyframes breathe{50%{opacity:.45}}
-@keyframes drill{0%,10%{transform:translateY(0)}55%,65%{transform:translateY(240px)}100%{transform:translateY(0)}}
+@keyframes drill{0%,10%{transform:translateY(0)}55%,65%{transform:translateY(220px)}100%{transform:translateY(0)}}
 ${CSS_MOTION}
 </style>
 <defs>
 <clipPath id="c"><rect width="${W}" height="${H}" rx="18"/></clipPath>
-<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
-<linearGradient id="arcg" x1="0" x2="1"><stop offset="0" stop-color="${T.molten}" stop-opacity=".2"/><stop offset=".5" stop-color="${T.molten}"/><stop offset="1" stop-color="${T.ember}" stop-opacity=".5"/></linearGradient>
-<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="${T.sand}" stop-opacity=".6"/><stop offset=".55" stop-color="${T.sand}" stop-opacity=".2"/><stop offset="1" stop-color="${T.sand}" stop-opacity="0"/></linearGradient>
+<radialGradient id="fade" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${T.sand}" stop-opacity=".85"/><stop offset=".6" stop-color="${T.sand}" stop-opacity=".45"/><stop offset="1" stop-color="${T.sand}" stop-opacity="0"/></radialGradient>
 </defs>
 <g clip-path="url(#c)">
 <rect width="${W}" height="${H}" fill="${T.sand}"/>
 <path d="${topo}" fill="none" stroke="${T.ink}" stroke-opacity=".26" stroke-width="1.1" stroke-linejoin="round"/>
-<g fill="none" stroke="${T.ink}" stroke-opacity=".35" stroke-width="1">${rings}</g>
-<path class="arc" d="M${PX - 104} ${PY + 8}A104 52 0 0 0 ${PX + 104} ${PY + 8}" fill="none" stroke="url(#arcg)" stroke-width="10" stroke-linecap="round" filter="url(#glow)"/>
-<path d="M${PX - 104} ${PY + 8}A104 52 0 0 0 ${PX + 104} ${PY + 8}" fill="none" stroke="${T.molten}" stroke-opacity=".7" stroke-width="2"/>
-<line x1="${PX}" y1="${PY - 46}" x2="${PX}" y2="${PY + 40}" stroke="${T.ember}" stroke-width="3" stroke-opacity=".8"/>
-<rect width="760" height="${H}" fill="url(#fade)"/>
+<rect width="${W}" height="${H}" fill="url(#fade)"/>
 ${path(mz, T.ink)}
-<circle class="halo" cx="83" cy="98" r="7" fill="${T.molten}" opacity=".4"/>
-<circle class="dot" cx="83" cy="98" r="7" fill="${T.molten}"/>
-${path(kick, T.ink, ' transform="translate(12 0)"')}
-${path(l1, T.ink)}
-${path(l2, T.ink)}
-${path(lede1, T.mute)}
-${path(lede2, T.mute)}
-<g transform="translate(1218 120)">
-<line x1="0" y1="0" x2="0" y2="300" stroke="${T.ink}" stroke-opacity=".3"/>
-${[0, 60, 120, 180, 240, 300].map((y) => `<line x1="-3" x2="4" y1="${y}" y2="${y}" stroke="${T.ink}" stroke-opacity=".5"/>`).join('')}
+<circle class="halo" cx="${kx + 7}" cy="${ky - 7}" r="7" fill="${T.molten}" opacity=".4"/>
+<circle class="dot" cx="${kx + 7}" cy="${ky - 7}" r="7" fill="${T.molten}"/>
+${path(kick, T.ink)}
+${lines.map((l, i) => path(l, i === 2 ? T.acc : T.ink)).join('\n')}
+<g transform="translate(1218 104)">
+<line x1="0" y1="0" x2="0" y2="220" stroke="${T.ink}" stroke-opacity=".3"/>
+${[0, 55, 110, 165, 220].map((y) => `<line x1="-3" x2="4" y1="${y}" y2="${y}" stroke="${T.ink}" stroke-opacity=".5"/>`).join('')}
 <circle class="bit" cx="0" cy="0" r="4.5" fill="${T.ink}"/>
-<g transform="translate(-14 ${150 + gauge.w / 2}) rotate(-90)">${path(gauge, T.ink, ' opacity=".75"')}</g>
+<g transform="translate(-14 ${110 + gauge.w / 2}) rotate(-90)">${path(gauge, T.ink, ' opacity=".75"')}</g>
 </g>
 </g>
 </svg>`;
 }
 
-/* ---------------------------------------------------------------- estratos */
-function strata() {
-  const W = 1280;
-  const layers = [
-    { k: 'Superficie', m: '0 m', t: 'Frontend', items: 'React · Next.js · TypeScript · Angular · Astro · Three.js · GSAP' },
-    { k: 'Capa 1', m: '-120 m', t: 'Backend y APIs', items: 'Node.js · NestJS · FastAPI · Go · GraphQL · WebSockets · Prisma' },
-    { k: 'Capa 2', m: '-240 m', t: 'Datos', items: 'PostgreSQL · Supabase · Redis · pandas · scikit-learn · TensorFlow' },
-    { k: 'Capa 3', m: '-360 m', t: 'DevOps y nube', items: 'Docker · GitHub Actions · Nginx · Vercel · Linux (arch btw)' },
-    { k: 'Núcleo', m: '-480 m', t: 'Agentes de IA', items: 'Claude API · OpenAI API · LangGraph · MCP · RAG · Multiagente' },
+/* ---------------------------------------------------------------- stack */
+/** Logo a color de la marca (los mismos del portafolio); si no hay, un glifo de dos letras. */
+function logo(name, x, y, s = 22) {
+  const l = logoFor(name);
+  if (l.kind === 'mono') {
+    const t = text(mono, l.text, 0, 0, 9.5);
+    return `<rect x="${x + 1}" y="${y + 1}" width="${s - 2}" height="${s - 2}" rx="5" fill="none" stroke="${T.acc}" stroke-width="1.5"/>`
+      + path(t, T.acc, ` transform="translate(${r(x + s / 2 - t.w / 2)} ${y + s / 2 + 3.5})"`);
+  }
+  const body = l.kind === 'path' ? `<path d="${l.d}"/>` : l.body;
+  return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${l.hex}">${body}</svg>`;
+}
+
+// Escandinavo: papel claro, mucho aire, líneas finas y un solo acento naranja.
+function stack() {
+  const W = 1280, H = 600, X = 64, COL = (W - 2 * X) / 5;
+  const groups = [
+    ['Frontend', ['React', 'Next.js', 'TypeScript', 'Angular', 'Astro', 'Three.js', 'Expo']],
+    ['Backend', ['Node.js', 'NestJS', 'Express', 'FastAPI', 'Go', 'Rust', 'GraphQL']],
+    ['Datos', ['PostgreSQL', 'Supabase', 'Redis', 'pandas', 'scikit-learn', 'TensorFlow']],
+    ['DevOps', ['Docker', 'GitHub Actions', 'Nginx', 'Vercel', 'Linux (arch btw)']],
+    ['Agentes de IA', ['Claude API', 'OpenAI API', 'LangGraph', 'MCP', 'RAG', 'Multiagente']],
   ];
-  const fills = ['#efe7da', '#dcd1bd', '#b9a98f', '#4a3f35', T.ink];
-  const fg = [T.ink, T.ink, T.ink, T.bone, T.bone];
-  const mu = [T.mute, T.mute, '#3b322a', '#cfc3b0', '#cfc3b0'];
-  const top = 100, band = 104, H = top + band * layers.length;
-  const S8 = syne(800), S7 = syne(700);
-  const title = text(S8, 'Perforando el stack', 56, 66, 42, { tracking: -0.03 });
-  const n = noise2(3);
-  const edge = (y, i) => {
-    const pts = [];
-    for (let x = 0; x <= W; x += 16) pts.push(`${x} ${r(y + (n(x / 140, i * 3.1) - 0.5) * 18)}`);
-    return pts;
-  };
-  let body = '';
-  layers.forEach((L, i) => {
-    const y0 = top + i * band;
-    const upper = i === 0 ? [`${W} ${y0}`, `0 ${y0}`] : edge(y0, i).reverse();
-    body += `<path d="M${upper.join('L')}L0 ${H}L${W} ${H}Z" fill="${fills[i]}"/>`;
-    // pequeñas vetas en cada capa
-    const vein = edge(y0 + band * 0.62, i + 10).join('L');
-    body += `<path d="M${vein}" fill="none" stroke="${fg[i]}" stroke-opacity=".08" stroke-width="1"/>`;
-    const yy = y0 + band / 2 + 4;
-    const k = text(mono, `${L.m}  ${L.k.toUpperCase()}`, 56, yy - 18, 15);
-    const t = text(S7, L.t, 56, yy + 18, 30, { tracking: -0.02 });
-    const it = text(mono, L.items, 390, yy + 12, 19);
-    body += path(k, [T.acc, T.acc, '#7a2a08', T.ember, T.molten][i]);
-    body += path(t, fg[i]) + path(it, mu[i]);
+  const S7 = syne(700), S5 = syne(500);
+  const head = text(mono, 'STACK', X + 18, 71, 16, { tracking: 0.12 });
+  const meta = text(mono, 'de la superficie al núcleo', 0, 71, 16);
+  let out = '';
+  groups.forEach(([title, items], i) => {
+    const x = X + i * COL, core = i === 4;
+    out += `<line x1="${x}" x2="${x + COL - 28}" y1="118" y2="118" stroke="${T.ink}" stroke-opacity=".14"/>`;
+    out += `<line x1="${x}" x2="${x + 28}" y1="118" y2="118" stroke="${core ? T.molten : T.ink}" stroke-width="2"/>`;
+    out += path(text(mono, String(i + 1).padStart(2, '0'), x, 160, 15), core ? T.molten : T.mute);
+    out += path(text(S7, title, x, 204, 28, { tracking: -0.02 }), T.ink);
+    items.forEach((it, j) => {
+      const y = 262 + j * 40;
+      out += logo(it, x, y - 18);
+      out += path(text(S5, it === 'Linux (arch btw)' ? 'Linux' : it, x + 34, y, 21), T.ink, ' fill-opacity=".78"');
+    });
   });
-  const coreY = top + band * 4;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Stack por capas: frontend, backend, datos, DevOps y agentes de IA en el núcleo">
+  // franja de profundidad: de arena a fundido, como bajar por el pozo
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Stack. Frontend: ${groups[0][1].join(', ')}. Backend: ${groups[1][1].join(', ')}. Datos: ${groups[2][1].join(', ')}. DevOps: ${groups[3][1].join(', ')}. Agentes de IA: ${groups[4][1].join(', ')}.">
 <style>
-.core{animation:core 4s ease-in-out infinite}
-.bit{animation:bit 7s cubic-bezier(.6,0,.4,1) infinite}
-@keyframes core{50%{opacity:.35}}
-@keyframes bit{0%,8%{transform:translateY(0)}60%,72%{transform:translateY(${band * 4}px)}100%{transform:translateY(0)}}
+.dot{animation:pulse 2.4s ease-in-out infinite;transform-origin:${X + 4}px 65px}
+@keyframes pulse{50%{opacity:.35}}
 ${CSS_MOTION}
 </style>
 <defs>
 <clipPath id="c"><rect width="${W}" height="${H}" rx="18"/></clipPath>
-<radialGradient id="mg" cx=".85" cy="1" r=".9"><stop offset="0" stop-color="${T.molten}" stop-opacity=".75"/><stop offset=".45" stop-color="${T.molten}" stop-opacity=".18"/><stop offset="1" stop-color="${T.molten}" stop-opacity="0"/></radialGradient>
+<linearGradient id="depth" x1="0" x2="1"><stop offset="0" stop-color="${T.sand}"/><stop offset=".7" stop-color="#cdbfa8"/><stop offset="1" stop-color="${T.molten}"/></linearGradient>
 </defs>
 <g clip-path="url(#c)">
-<rect width="${W}" height="${H}" fill="${T.sand}"/>
-${path(title, T.ink)}
-${body}
-<rect class="core" x="0" y="${coreY}" width="${W}" height="${band}" fill="url(#mg)"/>
-<g transform="translate(1230 ${top - 30})">
-<line x1="0" y1="0" x2="0" y2="${band * 4 + 30 + band / 2}" stroke="${T.molten}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 5"/>
-<circle class="bit" cx="0" cy="30" r="5" fill="${T.molten}"/>
-</g>
+<rect width="${W}" height="${H}" fill="${T.paper}"/>
+<circle class="dot" cx="${X + 4}" cy="65" r="4.5" fill="${T.molten}"/>
+${path(head, T.ink)}
+${path(meta, T.mute, ` transform="translate(${W - X - meta.w} 0)"`)}
+${out}
+<rect x="${X}" y="${H - 56}" width="${W - 2 * X}" height="3" rx="1.5" fill="url(#depth)"/>
 </g>
 </svg>`;
 }
 
 mkdirSync(new URL('../assets/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../assets/banner.svg', import.meta.url), banner());
-writeFileSync(new URL('../assets/stack.svg', import.meta.url), strata());
+writeFileSync(new URL('../assets/stack.svg', import.meta.url), stack());
 console.log('listo');
